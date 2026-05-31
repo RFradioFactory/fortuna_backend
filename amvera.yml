@@ -1,12 +1,19 @@
+---
 meta:
   environment: nodejs
   toolchain:
-    name: node
-    version: "20"
-
+    name: npm
+    version: 20
 build:
-  buildCommand: npm ci && npx prisma generate
-
+  skip: false
+  additionalCommands: npx prisma generate
+  artifacts:
+    '*': /
 run:
-  runCommand: npx prisma migrate deploy && node server.js
+  persistenceMount: /data
+  scriptName: null
+  scriptArguments: null
+  nodeArguments: null
+  command: npx prisma migrate deploy && node server.js
   containerPort: 3000
+  servicePort: 80
