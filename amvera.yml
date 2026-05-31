@@ -1,0 +1,10 @@
+meta:
+  environment: dockerfile
+  projectName: fortuna-express-backend
+
+build:
+  dockerfile: Dockerfile
+
+run:
+  containerPort: 3000
+  persistenceMount: /app/data

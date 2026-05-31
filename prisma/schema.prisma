@@ -1,0 +1,82 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Пользователь Telegram
+model User {
+  id         Int          @id @default(autoincrement())
+  telegramId BigInt       @unique // Уникальный ID пользователя в Telegram
+  username   String? // @username в Telegram
+  firstName  String? // Имя из Telegram-профиля
+  lastName   String? // Фамилия из Telegram-профиля
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  profile    UserProfile?
+  orders     Order[]
+}
+
+// Профиль пользователя (заполняется в личном кабинете)
+model UserProfile {
+  id         Int     @id @default(autoincrement())
+  userId     Int     @unique
+  firstName  String?
+  lastName   String?
+  middleName String?
+  email      String?
+  phone      String? // Контактный телефон
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Города для выбора маршрута
+model City {
+  id         String  @id // Короткий код, например "msc", "spb"
+  name       String
+  region     String?
+  ordersFrom Order[] @relation("OrderCityFrom")
+  ordersTo   Order[] @relation("OrderCityTo")
+}
+
+// Типы грузов
+model CargoType {
+  id          String  @id // Например "standard", "pallets"
+  name        String
+  description String?
+  orders      Order[]
+}
+
+// Заявка на перевозку
+model Order {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  cityFromId   String
+  cityToId     String
+  cargoTypeId  String
+  cargoWeight  String // Произвольная строка, например "500 кг, 3 коробки"
+  dateMode     String // "asap" или "pick"
+  selectedDate DateTime? // Дата отправления, если dateMode = "pick"
+  phone        String? // Телефон, указанный при создании заявки
+  status       String    @default("В обработке")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id])
+  cityFrom  City      @relation("OrderCityFrom", fields: [cityFromId], references: [id])
+  cityTo    City      @relation("OrderCityTo", fields: [cityToId], references: [id])
+  cargoType CargoType @relation(fields: [cargoTypeId], references: [id])
+}
+
+// Филиалы компании
+model Branch {
+  id      String @id
+  name    String
+  address String
+  phone   String
+  email   String
+  lat     Float // Широта для карты
+  lng     Float // Долгота для карты
+}

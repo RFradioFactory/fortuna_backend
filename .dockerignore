@@ -1,0 +1,25 @@
+# Зависимости — устанавливаются внутри контейнера
+node_modules
+
+# Локальные настройки
+.env
+.env.*
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Prisma — миграции нужны, но не локальная БД
+prisma/migrations/.gitkeep
+
+# Логи и временные файлы
+*.log
+npm-debug.log*
+
+# Файлы разработки
+.git
+.gitignore
+README.md
+test.http
+tests
