@@ -1,10 +1,11 @@
 meta:
-  environment: dockerfile
-  projectName: fortuna-express-backend
+  toolchain:
+    name: node
+    version: "20"
 
 build:
-  dockerfile: Dockerfile
+  buildCommand: npm ci && npx prisma generate
 
 run:
+  runCommand: npx prisma migrate deploy && node server.js
   containerPort: 3000
-  persistenceMount: /app/data
